@@ -1,0 +1,5 @@
+import './components/sticky-notes-app'
+import './components/sticky-note-card'
+import './components/sticky-note-form'
+import './components/search-bar'
+import './components/sort-dropdown'
