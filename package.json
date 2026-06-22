@@ -1,6 +1,7 @@
 {
-  "name": "my-project",
-  "version": "0.1.0",
+  "name": "sticky-notes-app",
+  "version": "1.0.0",
+  "description": "A beautiful sticky notes app built with Lit, Vite, and TypeScript",
   "private": true,
   "scripts": {
     "dev": "vite",
