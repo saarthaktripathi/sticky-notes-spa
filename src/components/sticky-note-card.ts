@@ -1,190 +1,184 @@
 import { LitElement, html, css } from 'lit'
-import { customElement, property, state } from 'lit/decorators.js'
+import { customElement, property } from 'lit/decorators.js'
 import type { StickyNote } from '../types'
 
 @customElement('sticky-note-card')
 export class StickyNoteCard extends LitElement {
+  @property({ type: Object }) note: StickyNote | null = null
+
   static styles = css`
     :host {
       display: block;
     }
 
     .card {
+      background: white;
       border-radius: 8px;
-      padding: 1.5rem;
+      padding: 16px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      transition: all 0.2s ease-in-out;
-      cursor: default;
-      user-select: none;
-      position: relative;
+      transition: all 0.2s ease;
       display: flex;
-      flex-direction: column;
-      height: 100%;
-      min-height: 300px;
+      gap: 12px;
+      align-items: flex-start;
     }
 
     .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .color-indicator {
+      width: 4px;
+      border-radius: 2px;
+      min-height: 80px;
+      margin-top: 2px;
+    }
+
+    .card-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .card-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 0.5rem;
-      margin-bottom: 1rem;
+      gap: 8px;
     }
 
     .title {
-      font-size: 1.2rem;
+      font-size: 16px;
       font-weight: 600;
-      color: inherit;
+      color: #333333;
       margin: 0;
       word-break: break-word;
-      flex: 1;
     }
 
-    .actions {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    button {
-      background: rgba(0, 0, 0, 0.1);
+    .menu-btn {
+      background: none;
       border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 4px;
+      font-size: 20px;
+      color: #999;
       cursor: pointer;
-      font-size: 1.1rem;
-      transition: all 0.2s;
+      padding: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      width: 32px;
+      height: 32px;
     }
 
-    button:hover {
-      background: rgba(0, 0, 0, 0.2);
+    .menu-btn:hover {
+      color: #333;
     }
 
-    button:active {
-      transform: scale(0.95);
+    .description {
+      font-size: 14px;
+      color: #666666;
+      line-height: 1.4;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
-    button:focus {
-      outline: 2px solid #4a90e2;
-      outline-offset: 2px;
-    }
-
-    .content {
-      flex: 1;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      color: inherit;
-      word-wrap: break-word;
-      white-space: pre-wrap;
-      margin-bottom: 1rem;
-      overflow-y: auto;
-      max-height: 200px;
-    }
-
-    .footer {
-      font-size: 0.8rem;
-      color: rgba(0, 0, 0, 0.5);
+    .card-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: auto;
-      padding-top: 1rem;
-      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      font-size: 13px;
+      color: #666666;
+      margin-top: 4px;
     }
 
-    .timestamp {
+    .due-date {
       display: flex;
-      flex-direction: column;
+      align-items: center;
+      gap: 4px;
     }
 
-    /* Color variants */
-    .card.yellow {
-      background-color: #fef3c7;
-      color: #78350f;
+    .status-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      background-color: #f0f0f0;
+      color: #333333;
     }
 
-    .card.blue {
-      background-color: #dbeafe;
-      color: #1e3a8a;
+    .status-badge.completed {
+      background-color: #d4edda;
+      color: #155724;
     }
 
-    .card.green {
-      background-color: #dcfce7;
-      color: #166534;
+    .status-badge.in-progress {
+      background-color: #fff3cd;
+      color: #856404;
     }
 
-    .card.pink {
-      background-color: #fbcfe8;
-      color: #831843;
+    .status-badge.overdue {
+      background-color: #f8d7da;
+      color: #721c24;
     }
 
-    .card.orange {
-      background-color: #fed7aa;
-      color: #7c2d12;
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background-color: #e0e0e0;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 8px;
     }
 
-    .pin-badge {
-      position: absolute;
-      top: 0.5rem;
-      right: 0.5rem;
-      font-size: 1.5rem;
-      opacity: 0.6;
+    .progress-fill {
+      height: 100%;
+      background-color: #0891b2;
+      transition: width 0.3s ease;
     }
   `
 
-  @property({ type: Object })
-  note!: StickyNote
+  private getStatusBadgeClass(status: string): string {
+    switch (status) {
+      case 'Completed':
+        return 'completed'
+      case 'In Progress':
+        return 'in-progress'
+      case 'Overdue':
+        return 'overdue'
+      default:
+        return ''
+    }
+  }
 
-  @state() private isEditing = false
-  @state() private editTitle = ''
-  @state() private editContent = ''
-  @state() private editColor: 'yellow' | 'blue' | 'green' | 'pink' | 'orange' = 'yellow'
-
-  connectedCallback() {
-    super.connectedCallback()
-    this.editTitle = this.note.title
-    this.editContent = this.note.content
-    this.editColor = this.note.color
+  private formatDate(date: Date | null): string {
+    if (!date) return ''
+    if (!(date instanceof Date)) date = new Date(date)
+    const day = String(date.getDate()).padStart(2, '0')
+    const month = String(date.getMonth() + 1).padStart(2, '0')
+    const year = date.getFullYear()
+    return `${day}/${month}/${year}`
   }
 
   private handleEdit() {
-    this.isEditing = true
-  }
-
-  private handleSave() {
     this.dispatchEvent(
-      new CustomEvent('update-note', {
-        detail: {
-          id: this.note.id,
-          title: this.editTitle,
-          content: this.editContent,
-          color: this.editColor,
-        },
+      new CustomEvent('edit-note', {
+        detail: this.note,
+        bubbles: true,
+        composed: true,
       }),
     )
-    this.isEditing = false
-  }
-
-  private handleCancel() {
-    this.editTitle = this.note.title
-    this.editContent = this.note.content
-    this.editColor = this.note.color
-    this.isEditing = false
   }
 
   private handleDelete() {
-    if (confirm('Are you sure you want to delete this note?')) {
+    if (this.note && confirm('Are you sure you want to delete this note?')) {
       this.dispatchEvent(
         new CustomEvent('delete-note', {
-          detail: { id: this.note.id },
+          detail: this.note.id,
+          bubbles: true,
+          composed: true,
         }),
       )
     }
@@ -193,145 +187,54 @@ export class StickyNoteCard extends LitElement {
   private handlePin() {
     this.dispatchEvent(
       new CustomEvent('toggle-pin', {
-        detail: { id: this.note.id },
+        detail: this.note?.id,
+        bubbles: true,
+        composed: true,
       }),
     )
   }
 
-  private formatDate(date: Date): string {
-    const today = new Date()
-    const yesterday = new Date(today)
-    yesterday.setDate(yesterday.getDate() - 1)
-
-    const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-    const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-    const yesterdayOnly = new Date(
-      yesterday.getFullYear(),
-      yesterday.getMonth(),
-      yesterday.getDate(),
-    )
-
-    if (dateOnly.getTime() === todayOnly.getTime()) {
-      return `Today at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
-    } else if (dateOnly.getTime() === yesterdayOnly.getTime()) {
-      return `Yesterday at ${date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`
-    } else {
-      return date.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: date.getFullYear() !== today.getFullYear() ? 'numeric' : undefined,
-      })
-    }
-  }
-
   render() {
-    if (this.isEditing) {
-      return html`
-        <div class="card ${this.editColor}">
-          <div class="card-header">
-            <input
-              type="text"
-              .value=${this.editTitle}
-              @input=${(e: Event) =>
-                (this.editTitle = (e.target as HTMLInputElement).value.slice(0, 100))}
-              maxlength="100"
-              style="
-                font-size: 1.2rem;
-                font-weight: 600;
-                border: none;
-                border-bottom: 2px solid currentColor;
-                background: transparent;
-                flex: 1;
-                font-family: inherit;
-                color: inherit;
-              "
-              placeholder="Note title"
-            />
-          </div>
+    if (!this.note) return html``
 
-          <textarea
-            .value=${this.editContent}
-            @input=${(e: Event) =>
-              (this.editContent = (e.target as HTMLTextAreaElement).value.slice(0, 1000))}
-            maxlength="1000"
-            style="
-              flex: 1;
-              border: none;
-              background: transparent;
-              font-family: inherit;
-              color: inherit;
-              font-size: 0.95rem;
-              resize: none;
-              margin-bottom: 1rem;
-            "
-            placeholder="Note content"
-          ></textarea>
-
-          <div class="footer">
-            <div>
-              <label style="display: flex; gap: 0.5rem; align-items: center;">
-                Color:
-                <select
-                  .value=${this.editColor}
-                  @change=${(e: Event) =>
-                    (this.editColor = (e.target as HTMLSelectElement).value as any)}
-                  style="padding: 0.25rem; border-radius: 4px;"
-                >
-                  <option value="yellow">🟨 Yellow</option>
-                  <option value="blue">🟦 Blue</option>
-                  <option value="green">🟩 Green</option>
-                  <option value="pink">🟧 Pink</option>
-                  <option value="orange">🟧 Orange</option>
-                </select>
-              </label>
-            </div>
-            <div class="actions">
-              <button @click=${this.handleSave} title="Save changes">✓</button>
-              <button @click=${this.handleCancel} title="Cancel editing">✕</button>
-            </div>
-          </div>
-        </div>
-      `
+    const colorMap: { [key: string]: string } = {
+      '#FFE5B4': '#FFC107',
+      '#B4D4FF': '#2196F3',
+      '#B4FFB4': '#4CAF50',
+      '#FFB4E5': '#E91E63',
+      '#FFB4B4': '#F44336',
+      '#E5E5E5': '#9E9E9E',
+      '#666666': '#424242',
     }
 
     return html`
-      <div class="card ${this.note.color}">
-        ${this.note.isPinned ? html`<div class="pin-badge">📌</div>` : ''}
+      <div class="card">
+        <div class="color-indicator" style="background-color: ${colorMap[this.note.color] || '#FFD700'}"></div>
 
-        <div class="card-header">
-          <h3 class="title">${this.note.title}</h3>
-          <div class="actions">
-            <button @click=${this.handlePin} title="Pin/unpin note">
-              ${this.note.isPinned ? '📌' : '📍'}
-            </button>
-            <button @click=${this.handleEdit} title="Edit note">✏️</button>
-            <button @click=${this.handleDelete} title="Delete note">🗑️</button>
+        <div class="card-content">
+          <div class="card-header">
+            <h3 class="title">${this.note.title}</h3>
+            <button class="menu-btn" @click=${this.handleEdit} title="Edit">✏️</button>
           </div>
-        </div>
 
-        <div class="content">${this.note.content}</div>
+          <p class="description">${this.note.content}</p>
 
-        <div class="footer">
-          <div class="timestamp">
-            <span title="Created: ${this.note.createdAt.toLocaleString()}">
-              Created: ${this.formatDate(this.note.createdAt)}
-            </span>
-            ${this.note.createdAt.getTime() !== this.note.updatedAt.getTime()
-              ? html`
-                  <span title="Updated: ${this.note.updatedAt.toLocaleString()}">
-                    Updated: ${this.formatDate(this.note.updatedAt)}
-                  </span>
-                `
-              : ''}
+          <div class="card-footer">
+            ${this.note.endDate
+              ? html` <div class="due-date">📅 Due on: ${this.formatDate(this.note.endDate)}</div> `
+              : html``}
+            <span class="status-badge ${this.getStatusBadgeClass(this.note.status)}">${this.note.status}</span>
           </div>
+
+          ${this.note.completePercentage > 0
+            ? html`
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${this.note.completePercentage}%"></div>
+                </div>
+              `
+            : html``}
         </div>
       </div>
     `
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'sticky-note-card': StickyNoteCard
   }
 }

@@ -22,16 +22,17 @@ export class SearchBar extends LitElement {
     .search-wrapper {
       display: flex;
       align-items: center;
-      background: white;
-      border: 2px solid #e0e0e0;
-      border-radius: 4px;
-      padding: 0.5rem;
-      transition: border-color 0.2s;
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 8px 12px;
+      transition: all 0.2s;
     }
 
     .search-wrapper:focus-within {
-      border-color: #4a90e2;
-      box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+      border-color: #0891b2;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(8, 145, 178, 0.1);
     }
 
     .search-icon {
@@ -44,8 +45,9 @@ export class SearchBar extends LitElement {
       flex: 1;
       border: none;
       background: transparent;
-      font-size: 0.95rem;
+      font-size: 14px;
       font-family: inherit;
+      color: #333333;
     }
 
     input:focus {
@@ -53,7 +55,7 @@ export class SearchBar extends LitElement {
     }
 
     input::placeholder {
-      color: #ccc;
+      color: #999999;
     }
 
     .clear-btn {
@@ -82,8 +84,10 @@ export class SearchBar extends LitElement {
     const input = e.target as HTMLInputElement
     this.query = input.value
     this.dispatchEvent(
-      new CustomEvent('search', {
+      new CustomEvent('search-input', {
         detail: this.query,
+        bubbles: true,
+        composed: true,
       }),
     )
   }
